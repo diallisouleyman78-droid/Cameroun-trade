@@ -1,0 +1,2 @@
+# Databricks pipeline editor artifacts - not supported by Git folders
+*.dbpipeline.json
