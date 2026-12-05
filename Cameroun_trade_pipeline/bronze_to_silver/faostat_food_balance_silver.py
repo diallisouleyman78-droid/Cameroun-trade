@@ -3,9 +3,45 @@ from pyspark.sql import functions as F
 
 BRONZE_TABLE = "cameroun_trade.bronze.faostat_food_balance"
 
+# Short display names for FAOSTAT's long official country names
+# (e.g. "Netherlands (Kingdom of the)" -> "Netherlands").
+# Unmapped names pass through unchanged.
+COUNTRY_NAME_OVERRIDES = {
+  "Netherlands (Kingdom of the)": "Netherlands",
+  "United Kingdom of Great Britain and Northern Ireland": "United Kingdom",
+  "United States of America": "United States",
+  "United States Minor Outlying Islands": "US Minor Outlying Islands",
+  "South Georgia and the South Sandwich Islands": "South Georgia",
+  "Heard Island and McDonald Islands": "Heard & McDonald Is.",
+  "Democratic People's Republic of Korea": "North Korea",
+  "Republic of Korea": "South Korea",
+  "Venezuela (Bolivarian Republic of)": "Venezuela",
+  "Bolivia (Plurinational State of)": "Bolivia",
+  "Iran (Islamic Republic of)": "Iran",
+  "Micronesia (Federated States of)": "Micronesia",
+  "Democratic Republic of the Congo": "DR Congo",
+  "Lao People's Democratic Republic": "Laos",
+  "Svalbard and Jan Mayen Islands": "Svalbard & Jan Mayen",
+  "Canton and Enderbury Islands": "Canton & Enderbury Is.",
+  "United Republic of Tanzania": "Tanzania",
+  "China, Taiwan Province of": "Taiwan",
+  "China, Hong Kong SAR": "Hong Kong",
+  "China, Macao SAR": "Macao",
+  "China, mainland": "China",
+  "Syrian Arab Republic": "Syria",
+  "Russian Federation": "Russia",
+  "Republic of Moldova": "Moldova",
+  "Brunei Darussalam": "Brunei",
+  "Viet Nam": "Vietnam",
+  "Türkiye": "Turkey",
+}
+_country_name_map = F.create_map(
+  *[F.lit(x) for pair in COUNTRY_NAME_OVERRIDES.items() for x in pair]
+)
+
 @dp.materialized_view(
           name = "cameroun_trade.silver.faostat_food_balance",
-          comment = "FAOSTAT Food Balance Sheets, cleaned and standardized: one row per area x item x element x year (annual, 2010-2024). Cleaning: FAOSTAT's M49 codes ship with a leading apostrophe (Excel artifact, e.g. '120) - stripped and zero-padded to the official 3-digit ISO M49 format matching Comtrade and CPI silver; FBS item codes carry an S prefix artifact (S2905) - stripped; rows with no value are dropped. Unit standardization: FAOSTAT's 9 unit labels ('1000 t', 't', 'million Kcal', 'kcal/cap/d', 'g/cap/d', 'kg/cap', '%', '1000 No', null) are mapped to unit_normalized (t, kcal, kcal/capita/day, g/capita/day, kg/capita/yr, percent, persons, index) plus unit_category (mass, energy, per-capita, ratio, population, index); value_base converts to the base unit (1000 t -> tonnes x1000, million Kcal -> kcal x1e6, 1000 No -> persons x1000) so quantities are directly comparable. Sourcing Flexibility Indicators have no FAOSTAT unit and are mapped to 'index'. Expectations: valid 3-digit M49, value present, sensible year, and a warn-level check that every unit maps to a known normalized unit (unmapped FAOSTAT units surface as warnings instead of silent nulls)."
+          comment = "FAOSTAT Food Balance Sheets, cleaned and standardized: one row per area x item x element x year (annual, 2010-2024). Cleaning: FAOSTAT's M49 codes ship with a leading apostrophe (Excel artifact, e.g. '120) - stripped and zero-padded to the official 3-digit ISO M49 format matching Comtrade and CPI silver; long official country names shortened for readability (Netherlands (Kingdom of the) -> Netherlands); FBS item codes carry an S prefix artifact (S2905) - stripped; rows with no value are dropped. Unit standardization: FAOSTAT's 9 unit labels ('1000 t', 't', 'million Kcal', 'kcal/cap/d', 'g/cap/d', 'kg/cap', '%', '1000 No', null) are mapped to unit_normalized (t, kcal, kcal/capita/day, g/capita/day, kg/capita/yr, percent, persons, index) plus unit_category (mass, energy, per-capita, ratio, population, index); value_base converts to the base unit (1000 t -> tonnes x1000, million Kcal -> kcal x1e6, 1000 No -> persons x1000) so quantities are directly comparable. Sourcing Flexibility Indicators have no FAOSTAT unit and are mapped to 'index'. Expectations: valid 3-digit M49, value present, sensible year, and a warn-level check that every unit maps to a known normalized unit (unmapped FAOSTAT units surface as warnings instead of silent nulls)."
           )
 
 @dp.expect_or_drop("valid_m49", "area_m49 RLIKE '^[0-9]{3}$'")
@@ -21,7 +57,7 @@ def silver_faostat_food_balance():
       # FAOSTAT stores M49 codes as '120 (leading apostrophe is an Excel
       # text-format artifact) - strip it, pad to the official 3-digit format.
       F.lpad(F.regexp_replace(F.col("area_code_m49"), "'", ""), 3, "0").alias("area_m49"),
-      F.col("Area").alias("area_name"),
+      F.coalesce(_country_name_map[F.col("Area")], F.col("Area")).alias("area_name"),
       F.col("item_code").cast("int").alias("item_code"),
       F.col("Item").alias("item_name"),
       # FBS item codes carry an S prefix artifact (S2905) - strip it.
