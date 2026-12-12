@@ -9,9 +9,31 @@ from pyspark.sql import functions as F
 # 891 Serbia and Montenegro.
 HISTORICAL_M49 = ["058", "128", "200", "230", "736", "810", "890", "891"]
 
+# Comtrade uses UN area codes that differ from FAOSTAT's ISO M49 for a few
+# countries and adds special aggregates that FAOSTAT does not track at all.
+# These partners appear ONLY in comtrade silver, so they never receive a
+# FAOSTAT name; map them explicitly so dashboards never show blank names.
+# 251 = Comtrade's France (FAOSTAT uses 250), 842 = Comtrade's USA
+# (FAOSTAT uses 840), 490/699/899 are not-elsewhere-specified aggregates,
+# 652 Saint Barthelemy is ISO but not tracked by FAOSTAT.
+COMTRADE_ONLY_NAMES = {
+  "251": "France",
+  "842": "United States",
+  "652": "Saint Barthélemy",
+  "490": "Other Asia (nes)",
+  "699": "Areas (nes)",
+  "899": "Other Africa (nes)",
+  "568": "Other (Comtrade)",
+  "579": "Other (Comtrade)",
+  "757": "Other (Comtrade)",
+}
+_comtrade_only_names = F.create_map(
+  *[F.lit(x) for pair in COMTRADE_ONLY_NAMES.items() for x in pair]
+)
+
 @dp.materialized_view(
           name = "cameroun_trade.gold.dim_country",
-          comment = "Country dimension - one row per M49 code, the unified join key across all sources. Built from the union of all four silver tables: FAOSTAT Food Balance, CPI and Detailed Trade Matrix (reporter and partner sides) provide names; Comtrade provides Cameroon and its partners (no names - names come from the FAOSTAT sources). Presence flags show which sources cover each country (in_comtrade, in_cpi, in_fbs, in_trade_matrix); is_historical flags dissolved/merged entities that still appear because the trade matrix reaches back to 1986 (USSR, Czechoslovakia, Yugoslavia SFR, Serbia and Montenegro, Sudan (former), Belgium-Luxembourg, Ethiopia PDR, Canton and Enderbury). Short display names were standardized in silver (Netherlands (Kingdom of the) -> Netherlands). Gold facts reference this dimension via country_m49; expectation drops any non 3-digit M49 and warns on countries with no name."
+          comment = "Country dimension - one row per M49 code, the unified join key across all sources. Built from the union of all four silver tables: FAOSTAT Food Balance, CPI and Detailed Trade Matrix (reporter and partner sides) provide names; Comtrade provides Cameroon and its partners (no names - names come from the FAOSTAT sources, except Comtrade-only partners which are named explicitly: Comtrade uses its own area codes for France (251) and the USA (842) that differ from FAOSTAT's ISO codes, plus not-elsewhere-specified aggregates 490 Other Asia / 699 Areas / 899 Other Africa). Presence flags show which sources cover each country (in_comtrade, in_cpi, in_fbs, in_trade_matrix); is_historical flags dissolved/merged entities that still appear because the trade matrix reaches back to 1986 (USSR, Czechoslovakia, Yugoslavia SFR, Serbia and Montenegro, Sudan (former), Belgium-Luxembourg, Ethiopia PDR, Canton and Enderbury). Short display names were standardized in silver (Netherlands (Kingdom of the) -> Netherlands). Gold facts reference this dimension via country_m49; expectation drops any non 3-digit M49 and warns on countries with no name."
           )
 
 @dp.expect_or_drop("valid_m49", "country_m49 RLIKE '^[0-9]{3}$'")
@@ -103,7 +125,10 @@ def dim_country():
     )
     .select(
       "country_m49",
-      "country_name",
+      F.coalesce(
+        F.col("country_name"),
+        _comtrade_only_names[F.col("country_m49")],
+      ).alias("country_name"),
       F.col("country_m49").isin(HISTORICAL_M49).alias("is_historical"),
       "in_comtrade",
       "in_cpi",
