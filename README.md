@@ -54,7 +54,7 @@ An 8-page AI/BI dashboard ("Cameroun_trade_dependency") reads the gold tables on
 
 Ranking of all 10 products by risk score for the latest window, band KPIs, per-component "why risky" breakdowns, 5-window risk trend, and a dependency-vs-concentration scatter.
 
-![Executive Risk Overview](docs/screenshots/01_executive_risk_overview.png](https://github.com/diallisouleyman78-droid/Cameroun-trade/blob/a92273d6d2a6b6f85c9dd2bf41d0d4970a357825/Screenshot%20from%202026-12-25%2022-09-12.png)
+![Executive Risk Overview](https://github.com/diallisouleyman78-droid/Cameroun-trade/blob/a92273d6d2a6b6f85c9dd2bf41d0d4970a357825/Screenshot%20from%202026-12-25%2022-09-12.png)
 
 ### 2. Trade & Suppliers
 
