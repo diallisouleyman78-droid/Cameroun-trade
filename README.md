@@ -90,13 +90,13 @@ Geographic view: choropleth of import value by partner country, supplier share a
 
 Trade unit value (import value ÷ net weight) per product-year: latest level, year-over-year change, volatility ranking, a 2015 = 100 indexed comparison across products, and explicit series caveats.
 
-![Market Monitor](docs/screenshots/07_market_monitor.png)
+![Market Monitor](https://github.com/diallisouleyman78-droid/Cameroun-trade/blob/4c018ed9a70907613465a6868d7a388136dcf37b/market_monitor.png)
 
 ### 8. Production & Trade Balance
 
 Multi-country FAO context: Cameroon's production, imports, exports and import-dependency proxy per product, alongside largest global producers and a production-growth vs dependency scatter of ~180 real countries (FAO regional aggregates excluded).
 
-![Production & Trade Balance](docs/screenshots/08_production_trade_balance.png)
+![Production & Trade Balance](https://github.com/diallisouleyman78-droid/Cameroun-trade/blob/4c018ed9a70907613465a6868d7a388136dcf37b/production.png)
 
 ## Key Findings (2019–2023 window unless noted)
 
