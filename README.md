@@ -60,31 +60,31 @@ Ranking of all 10 products by risk score for the latest window, band KPIs, per-c
 
 Supplier base per product: top suppliers (with unspecified "(nes)" entries flagged), supplier count and HHI trends, and a supplier-movement table showing which partners are newly observed, active throughout, or no longer reported.
 
-![Trade & Suppliers]([docs/screenshots/02_trade_suppliers.png](https://github.com/diallisouleyman78-droid/Cameroun-trade/blob/a92273d6d2a6b6f85c9dd2bf41d0d4970a357825/Screenshot%20from%202026-12-25%2022-04-30.png))
+![Trade & Suppliers](https://github.com/diallisouleyman78-droid/Cameroun-trade/blob/a92273d6d2a6b6f85c9dd2bf41d0d4970a357825/Screenshot%20from%202026-12-25%2022-04-30.png)
 
 ### 3. Food Security & Domestic Supply
 
 FAO balance-sheet view for Cameroon: calories and protein per capita from the staples, production vs imports vs domestic supply, nutrition-at-risk table, stock variation and post-harvest losses.
 
-![Food Security]([docs/screenshots/03_food_security.png](https://github.com/diallisouleyman78-droid/Cameroun-trade/blob/a92273d6d2a6b6f85c9dd2bf41d0d4970a357825/Screenshot%20from%202026-12-25%2022-08-44.png))
+![Food Security](https://github.com/diallisouleyman78-droid/Cameroun-trade/blob/a92273d6d2a6b6f85c9dd2bf41d0d4970a357825/Screenshot%20from%202026-12-25%2022-08-44.png)
 
 ### 4. Price Pressure Monitor
 
 Cameroon CPI rebased to 2015 = 100: food vs general index gap, monthly food inflation, import spending overlaid on food inflation, and country comparisons.
 
-![Price Pressure]([docs/screenshots/04_price_pressure.png](https://github.com/diallisouleyman78-droid/Cameroun-trade/blob/a92273d6d2a6b6f85c9dd2bf41d0d4970a357825/Screenshot%20from%202026-12-25%2022-08-23.png))
+![Price Pressure](https://github.com/diallisouleyman78-droid/Cameroun-trade/blob/a92273d6d2a6b6f85c9dd2bf41d0d4970a357825/Screenshot%20from%202026-12-25%2022-08-23.png)
 
 ### 5. Import Trends & Instability
 
 Customs mirror data: import value and weight by product, 5-year import volatility (CV), and a customs-vs-balance-sheet cross-check that exposes informal or unrecorded inflows.
 
-![Import Trends]([docs/screenshots/05_import_trends.png](https://github.com/diallisouleyman78-droid/Cameroun-trade/blob/a92273d6d2a6b6f85c9dd2bf41d0d4970a357825/Screenshot%20from%202026-12-25%2022-08-07.png)docs/screenshots/05_import_trends.png)
+![Import Trends](https://github.com/diallisouleyman78-droid/Cameroun-trade/blob/a92273d6d2a6b6f85c9dd2bf41d0d4970a357825/Screenshot%20from%202026-12-25%2022-08-07.png)
 
 ### 6. Trade Flows
 
 Geographic view: choropleth of import value by partner country, supplier share and value rankings for the selected product.
 
-![Trade Flows]([docs/screenshots/06_trade_flows.png](https://github.com/diallisouleyman78-droid/Cameroun-trade/blob/a92273d6d2a6b6f85c9dd2bf41d0d4970a357825/Screenshot%20from%202026-12-25%2022-07-51.png))
+![Trade Flows](https://github.com/diallisouleyman78-droid/Cameroun-trade/blob/a92273d6d2a6b6f85c9dd2bf41d0d4970a357825/Screenshot%20from%202026-12-25%2022-07-51.png)
 
 ### 7. Market Monitor
 
